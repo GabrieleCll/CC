@@ -1,29 +1,62 @@
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
-import { localizePath, splitLocale, useI18n, type Locale } from "../i18n";
-
-const locales: Locale[] = ["it", "en"];
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown, Globe, Menu, X } from "lucide-react";
+import { localeNames, locales, localizePath, splitLocale, useI18n } from "../i18n";
 
 function LanguageSwitch({ className = "" }: { className?: string }) {
   const { locale, t } = useI18n();
   const { path } = splitLocale(window.location.pathname);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
-    <div role="group" aria-label={t.nav.language} className={`flex items-center gap-1 text-xs font-bold uppercase ${className}`}>
-      {locales.map((l) => (
-        <a
-          key={l}
-          href={localizePath(path, l) + window.location.hash}
-          hrefLang={l}
-          aria-current={l === locale ? "true" : undefined}
-          className={[
-            "px-2 py-1 rounded-full transition-colors",
-            l === locale ? "bg-cc-brown text-white" : "text-cc-brown/70 hover:text-cc-green",
-          ].join(" ")}
-        >
-          {l}
-        </a>
-      ))}
+    <div ref={ref} className={`relative ${className}`}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={t.nav.language}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className="flex items-center gap-1.5 rounded-full border border-cc-brown/20 px-3 py-1.5 text-xs font-bold uppercase text-cc-brown hover:border-cc-green hover:text-cc-green transition-colors"
+      >
+        <Globe className="h-3.5 w-3.5" />
+        {locale}
+        <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="absolute right-0 mt-2 w-44 overflow-hidden rounded-2xl border border-cc-brown/10 bg-white py-1 shadow-xl">
+          {locales.map((l) => (
+            <li key={l}>
+              <a
+                href={localizePath(path, l) + window.location.hash}
+                hrefLang={l}
+                lang={l}
+                aria-current={l === locale ? "true" : undefined}
+                className={[
+                  "flex items-center justify-between px-4 py-2 text-sm transition-colors",
+                  l === locale ? "font-semibold text-cc-green" : "text-cc-brown hover:bg-cc-cream",
+                ].join(" ")}
+              >
+                {localeNames[l]}
+                {l === locale && <Check className="h-4 w-4" />}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -59,7 +92,7 @@ export default function SiteHeader() {
           >
             {t.nav.contactCta}
           </a>
-          <LanguageSwitch className="-ml-3" />
+          <LanguageSwitch className="-ml-4" />
         </nav>
 
         <div className="md:hidden flex items-center gap-2">

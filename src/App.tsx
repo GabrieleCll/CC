@@ -3,7 +3,7 @@ import PrivacyPage from "./PrivacyPage";
 import ProductPage from "./ProductPage";
 import CosmprofSurvey from "./cosmoprof_survey_gsheet.jsx";
 import { findProductIdByPath } from "./products";
-import { splitLocale } from "./i18n";
+import { localizePath, splitLocale } from "./i18n";
 import LocaleProvider from "./i18n/LocaleProvider";
 
 function App() {
@@ -14,7 +14,7 @@ function App() {
 
   // The "supercaffè" capsules were retired: send old links to the homepage.
   if (path === "/bevande") {
-    window.location.replace(locale === "en" ? "/en" : "/");
+    window.location.replace(localizePath("/", locale));
     return null;
   }
 

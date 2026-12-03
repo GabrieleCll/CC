@@ -1,11 +1,23 @@
 import { createContext, useContext } from "react";
 import { it, type Dictionary } from "./it";
 import { en } from "./en";
+import { de } from "./de";
+import { fr } from "./fr";
+import { es } from "./es";
 import { productBases, type Product } from "../products";
 
-export type Locale = "it" | "en";
+export const locales = ["it", "en", "de", "fr", "es"] as const;
+export type Locale = (typeof locales)[number];
 
-const dictionaries: Record<Locale, Dictionary> = { it, en };
+export const localeNames: Record<Locale, string> = {
+  it: "Italiano",
+  en: "English",
+  de: "Deutsch",
+  fr: "Français",
+  es: "Español",
+};
+
+const dictionaries: Record<Locale, Dictionary> = { it, en, de, fr, es };
 
 const localizedProducts = Object.fromEntries(
   (Object.keys(dictionaries) as Locale[]).map((l) => [
@@ -16,8 +28,10 @@ const localizedProducts = Object.fromEntries(
 
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
   const clean = pathname.replace(/\/+$/, "") || "/";
-  if (clean === "/en" || clean.startsWith("/en/")) {
-    return { locale: "en", path: clean.slice(3) || "/" };
+  for (const l of locales) {
+    if (l !== "it" && (clean === `/${l}` || clean.startsWith(`/${l}/`))) {
+      return { locale: l, path: clean.slice(l.length + 1) || "/" };
+    }
   }
   return { locale: "it", path: clean };
 }
@@ -25,9 +39,9 @@ export function splitLocale(pathname: string): { locale: Locale; path: string } 
 // Accepts "/", "/estratto-secco", "/#prodotti" and returns the same page in the given locale.
 export function localizePath(path: string, locale: Locale) {
   if (locale === "it") return path;
-  if (path === "/") return "/en";
-  if (path.startsWith("/#")) return `/en${path.slice(1)}`;
-  return `/en${path}`;
+  if (path === "/") return `/${locale}`;
+  if (path.startsWith("/#")) return `/${locale}${path.slice(1)}`;
+  return `/${locale}${path}`;
 }
 
 export const LocaleContext = createContext<Locale>("it");
